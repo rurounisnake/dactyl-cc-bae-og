@@ -3,13 +3,8 @@
 echo Making stl, this will take a while.
 
 set -x
-openscad -o ../things/left.stl left.scad
-openscad -o ../things/bottom_left.stl bottom_left.scad
-openscad -o ../things/right.stl right.scad
-openscad -o ../things/bottom_right.stl bottom_right.scad
+openscad -o ../things/macro_bae.stl macro_bae.scad
+openscad -o ../things/bottom_macro_bae.stl bottom_macro_bae.scad
 
-echo "projection(cut=false) import(\"../things/bottom_left.stl\");" >> bottom_left_dxf.scad
-openscad -o ../things/bottom_left.dxf bottom_left_dxf.scad
-
-echo "projection(cut=false) import(\"../things/bottom_right.stl\");" >> bottom_right_dxf.scad
-openscad -o ../things/bottom_right.dxf bottom_right_dxf.scad
+echo "projection(cut=false) import(\"../things/bottom_macro_bae.stl\");" >> bottom_macro_bae_dxf.scad
+openscad -o ../things/bottom_macro_bae.dxf bottom_macro_bae_dxf.scad
