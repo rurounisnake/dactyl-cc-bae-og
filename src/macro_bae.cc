@@ -222,6 +222,14 @@ int main() {
   std::vector<Shape> negative_shapes;
   AddShapes(&negative_shapes, screw_holes);
 
+  // Cut out hole for holder.
+  Shape holder_hole = Cube(29.0, 15.0, 12.5).RotateZ(69.5).TranslateZ(12 / 2);
+  glm::vec3 holder_location = d.key_delete.GetTopLeft().Apply(kOrigin);
+  holder_location.z = 0.0;
+  holder_location.x += 13.749;
+  holder_location.y += 10.193;
+  negative_shapes.push_back(holder_hole.Translate(holder_location));
+
   Shape result = UnionAll(shapes);
   // Subtracting is expensive to preview and is best to disable while testing.
   result = result.Subtract(UnionAll(negative_shapes));
