@@ -73,6 +73,7 @@ struct Key {
 
   bool add_side_nub = true;
   bool disable_switch_z_offset = false;
+  bool add_screw_holes = true;
 
   KeyType type = KeyType::DSA;
   SaEdgeType sa_edge_type = SaEdgeType::BOTTOM;
