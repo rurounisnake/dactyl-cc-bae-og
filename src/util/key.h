@@ -71,7 +71,8 @@ struct Key {
   // leaving the top plate of the switch at the same point.
   double extra_z = 0;
 
-  bool add_side_nub = true;
+  bool add_screw_holes = true;
+  bool add_side_nub = !add_screw_holes;
   bool disable_switch_z_offset = false;
 
   KeyType type = KeyType::DSA;

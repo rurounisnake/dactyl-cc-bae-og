@@ -54,7 +54,7 @@ Shape RotateCapEdge(Shape s, SaEdgeType edge_type) {
 
 }  // namespace
 
-Shape MakeSwitch(bool add_side_nub) {
+Shape MakeSwitch(bool add_side_nub, bool add_screw_holes) {
   std::vector<Shape> shapes;
   Shape top_wall = Cube(kSwitchWidth + kWallWidth * 2, kWallWidth, kSwitchThickness)
                        .Translate(0, kWallWidth / 2 + kSwitchWidth / 2, kSwitchThickness / 2);
@@ -73,7 +73,28 @@ Shape MakeSwitch(bool add_side_nub) {
     shapes.push_back(side_nub.RotateZ(180));
   }
 
-  return UnionAll(shapes).TranslateZ(kSwitchThickness * -1);
+  Shape result = UnionAll(shapes);
+
+  if (add_screw_holes) {
+    double screw_height = 5;
+    double screw_radius = 1.6 / 2.0;
+    double screw_pos = 14.3 / 2.0;
+    Shape screw_hole_top_left = Cylinder(screw_height, screw_radius, 100);
+    Shape screw_hole_top_right = Cylinder(screw_height, screw_radius, 100);
+    Shape screw_hole_bottom_left = Cylinder(screw_height, screw_radius, 100);
+    Shape screw_hole_bottom_right = Cylinder(screw_height, screw_radius, 100);
+
+    std::vector<Shape> screw_holes = {
+        screw_hole_top_left.Translate(screw_pos, screw_pos, 0),
+        screw_hole_top_right.Translate(-screw_pos, screw_pos, 0),
+        screw_hole_bottom_left.Translate(screw_pos, -screw_pos, 0),
+        screw_hole_bottom_right.Translate(-screw_pos, -screw_pos, 0),
+    };
+
+	result = result.Subtract(UnionAll(screw_holes));
+  }
+
+  return result.TranslateZ(kSwitchThickness * -1);
 }
 
 Shape MakeDsaCap() {
@@ -183,13 +204,13 @@ Shape Key::GetInverseCap(double custom_vertical_length) const {
 Shape Key::GetSwitch() const {
   std::vector<Shape> shapes;
   if (extra_z > 0) {
-    Shape s = Union(MakeSwitch(false), MakeSwitch(add_side_nub).TranslateZ(extra_z));
+    Shape s = Union(MakeSwitch(false, add_screw_holes), MakeSwitch(add_side_nub, false).TranslateZ(extra_z));
     if (extra_z > 4) {
-      s += MakeSwitch(false).TranslateZ(4);
+      s += MakeSwitch(false, add_screw_holes).TranslateZ(4);
     }
     shapes.push_back(GetSwitchTransforms().Apply(s));
   } else {
-    shapes.push_back(GetSwitchTransforms().Apply(MakeSwitch(add_side_nub)));
+    shapes.push_back(GetSwitchTransforms().Apply(MakeSwitch(add_side_nub, add_screw_holes)));
   }
   if (extra_width_top > 0) {
     shapes.push_back(Hull(GetTopRight().Apply(GetPostConnector()),
